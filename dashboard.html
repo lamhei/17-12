@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - ICOGroup</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #0f75bd;
+            --primary-dark: #003366;
+            --accent: #ff6600;
+            --success: #28a745;
+            --danger: #dc3545;
+            --bg-light: #f4f7fb;
+            --sidebar-width: 260px;
+            --table-header-bg: #0077b6;
+        }
+
+        body { font-family: 'Open Sans', sans-serif; background: var(--bg-light); min-height: 100vh; }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed; left: 0; top: 0; width: var(--sidebar-width); height: 100vh;
+            background: linear-gradient(180deg, var(--primary-dark), #001a3a); color: white;
+            padding: 20px 0; z-index: 100; box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+        }
+        .sidebar-header { text-align: center; padding: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 20px; }
+        .sidebar-header img { height: 50px; margin-bottom: 10px; }
+        .sidebar-header h2 { font-family: 'Montserrat', sans-serif; font-size: 18px; font-weight: 700; }
+        
+        .sidebar-menu a {
+            display: flex; align-items: center; gap: 15px; padding: 15px 25px;
+            color: rgba(255, 255, 255, 0.8); text-decoration: none; transition: all 0.3s; border-left: 4px solid transparent; cursor: pointer;
+        }
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background: rgba(255, 255, 255, 0.1); color: white; border-left-color: var(--accent);
+        }
+        .sidebar-menu a .material-icons-outlined { font-size: 22px; }
+
+        /* Main Content */
+        .main-content { margin-left: var(--sidebar-width); padding: 30px; min-height: 100vh; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid #e0e0e0; }
+        .header h1 { font-family: 'Montserrat', sans-serif; font-size: 28px; color: var(--primary-dark); }
+        .header-actions { display: flex; gap: 15px; }
+
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), #1e90ff); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(15, 117, 189, 0.3); }
+        .btn-success { background: linear-gradient(135deg, var(--success), #34c759); color: white; }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline.active { background: var(--primary); color: white; }
+
+        /* Stats Cards */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); display: flex; align-items: center; gap: 20px; transition: all 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1); }
+        .stat-icon { width: 60px; height: 60px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+        .stat-icon.blue { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .stat-icon.green { background: linear-gradient(135deg, #11998e, #38ef7d); }
+        .stat-icon.orange { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .stat-icon.purple { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .stat-icon .material-icons-outlined { color: white; font-size: 28px; }
+        .stat-info h3 { font-size: 28px; font-weight: 700; color: var(--primary-dark); }
+        .stat-info p { color: #888; font-size: 14px; }
+
+        /* Table Styles */
+        .table-container { background: white; border-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); overflow-x: auto; }
+        .table-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 25px; border-bottom: 1px solid #eee; }
+        .search-box { display: flex; align-items: center; gap: 10px; background: var(--bg-light); padding: 8px 15px; border-radius: 6px; border: 1px solid #e0e0e0; }
+        .search-box input { border: none; background: transparent; outline: none; font-size: 14px; width: 200px; }
+
+        table { width: 100%; border-collapse: collapse; font-family: 'Open Sans', sans-serif; font-size: 13px; }
+        thead tr { background-color: var(--table-header-bg); color: white; }
+        th { padding: 15px 10px; text-align: left; font-weight: 700; white-space: nowrap; border-right: 1px solid rgba(255,255,255,0.2); }
+        td { padding: 10px; border-bottom: 1px solid #eee; color: #333; vertical-align: middle; }
+        tbody tr:hover { background-color: #f8fafc; }
+        td:first-child, td:nth-child(5) { text-align: center; }
+
+        .date-cell { display: flex; flex-direction: column; line-height: 1.4; }
+        .date-time { font-weight: normal; color: #555; }
+        .date-day { font-weight: 600; color: #333; }
+
+        .action-column { display: flex; flex-direction: column; gap: 4px; }
+        .btn-action { border: none; color: white; padding: 5px 0; width: 50px; text-align: center; border-radius: 3px; cursor: pointer; font-size: 11px; font-weight: 600; transition: opacity 0.2s; }
+        .btn-action:hover { opacity: 0.9; }
+        .btn-edit { background-color: #ff6600; }
+        .btn-view { background-color: #28a745; }
+        .btn-delete { background-color: #dc3545; }
+        .badge { padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; background: #eee; color: #555; }
+
+        /* Settings Styles */
+        .settings-card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); }
+        .tabs-nav { display: flex; gap: 8px; margin-bottom: 25px; border-bottom: 1px solid #eee; padding-bottom: 15px; flex-wrap: wrap; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; font-size: 14px; }
+        .form-control { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; font-family: inherit; }
+        .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 117, 189, 0.1); }
+        textarea.form-control { resize: vertical; min-height: 100px; }
+
+        /* Sections Logic */
+        .content-section { display: none; animation: fadeIn 0.3s ease; }
+        .content-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Modal & Toast */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); }
+        .modal-content { background-color: white; margin: 5% auto; padding: 30px; border-radius: 12px; width: 500px; max-width: 90%; max-height: 80vh; overflow-y: auto; position: relative; }
+        .close { position: absolute; right: 20px; top: 20px; font-size: 24px; font-weight: bold; cursor: pointer; color: #aaa; }
+        .toast { position: fixed; bottom: 30px; right: 30px; padding: 15px 25px; border-radius: 8px; color: white; font-weight: 500; display: none; z-index: 9999; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; }
+            .sidebar-header h2, .sidebar-menu span { display: none; }
+            .main-content { margin-left: 70px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .table-container { overflow-x: auto; }
+        }
+    </style>
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="https://icogroup.vn/vnt_template/ico_vn/images/logo.svg" alt="ICOGroup">
+            <h2>Admin Panel</h2>
+        </div>
+        <nav class="sidebar-menu">
+            <a onclick="switchSection('dashboard')" class="active" id="menu-dashboard">
+                <span class="material-icons-outlined">dashboard</span>
+                <span>Dashboard</span>
+            </a>
+            <a onclick="switchSection('registrations')" id="menu-registrations">
+                <span class="material-icons-outlined">people</span>
+                <span>Đăng ký tư vấn</span>
+            </a>
+            <a onclick="switchSection('news')" id="menu-news">
+                <span class="material-icons-outlined">article</span>
+                <span>Tin tức & Hoạt động</span>
+            </a>
+            <a onclick="switchSection('contacts')" id="menu-contacts">
+                <span class="material-icons-outlined">contact_mail</span>
+                <span>Hộp thư liên hệ</span>
+            </a>
+            <a onclick="switchSection('settings')" id="menu-settings">
+                <span class="material-icons-outlined">settings</span>
+                <span>Cấu hình Trang</span>
+            </a>
+            <a href="../fonend/index.php">
+                <span class="material-icons-outlined">home</span>
+                <span>Về trang chủ</span>
+            </a>
+            <a onclick="logoutAdmin()">
+                <span class="material-icons-outlined">logout</span>
+                <span>Đăng xuất</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="header">
+            <h1 id="page-title">📊 Dashboard</h1>
+            <div class="header-actions">
+                <button class="btn btn-outline" onclick="refreshCurrentSection()">
+                    <span class="material-icons-outlined">refresh</span> Làm mới
+                </button>
+                <div id="export-btn-wrapper">
+                    <button class="btn btn-success" onclick="exportData()">
+                        <span class="material-icons-outlined">download</span> Xuất Excel
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-dashboard" class="content-section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue"><span class="material-icons-outlined">people</span></div>
+                    <div class="stat-info"><h3 id="totalUsers">0</h3><p>Tổng đăng ký</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green"><span class="material-icons-outlined">school</span></div>
+                    <div class="stat-info"><h3 id="duHocCount">0</h3><p>Du học</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange"><span class="material-icons-outlined">work</span></div>
+                    <div class="stat-info"><h3 id="xkldCount">0</h3><p>Xuất khẩu LĐ</p></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon purple"><span class="material-icons-outlined">contact_mail</span></div>
+                    <div class="stat-info"><h3 id="contactCount">0</h3><p>Tin nhắn liên hệ</p></div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <h2>📋 Danh sách đăng ký tư vấn</h2>
+                    <div class="search-box">
+                        <span class="material-icons-outlined">search</span>
+                        <input type="text" placeholder="Tìm kiếm..." id="searchInput" onkeyup="searchTable()">
+                    </div>
+                </div>
+                <div id="tableContent">
+                    <div style="text-align:center; padding:50px; color:#888;">
+                        <div class="spinner" style="margin:0 auto 10px;"></div>
+                        Đang tải dữ liệu...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-news" class="content-section">
+            <div class="table-container">
+                <div class="table-header">
+                    <h2>📰 Quản lý Tin tức & Hoạt động</h2>
+                    <button class="btn btn-primary" onclick="openNewsModal()">
+                        <span class="material-icons-outlined">add</span> Thêm mới
+                    </button>
+                </div>
+                <div id="newsTableContent">
+                    <div style="text-align:center; padding:50px; color:#888;">
+                        <div class="spinner" style="margin:0 auto 10px;"></div>
+                        Đang tải tin tức...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-contacts" class="content-section">
+            <div class="table-container">
+                <div class="table-header">
+                    <h2>📬 Hộp thư liên hệ</h2>
+                    <div class="search-box">
+                        <span class="material-icons-outlined">search</span>
+                        <input type="text" placeholder="Tìm tên, email..." id="searchContactInput" onkeyup="searchContactTable()">
+                    </div>
+                </div>
+                <div id="contactTableContent">
+                    <div style="text-align:center; padding:50px; color:#888;">
+                        <div class="spinner" style="margin:0 auto 10px;"></div>
+                        Đang tải tin nhắn...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-settings" class="content-section">
+            <div class="settings-card">
+                <div class="tabs-nav">
+                    <button class="btn btn-outline active" onclick="switchSettingTab('general')" id="tab-btn-general">Chung</button>
+                    <button class="btn btn-outline" onclick="switchSettingTab('home')" id="tab-btn-home">Trang Chủ</button>
+                    <button class="btn btn-outline" onclick="switchSettingTab('about')" id="tab-btn-about">Giới Thiệu</button>
+                    <button class="btn btn-outline" onclick="switchSettingTab('study')" id="tab-btn-study">Du Học</button>
+                    <button class="btn btn-outline" onclick="switchSettingTab('export')" id="tab-btn-export">Xuất Khẩu LĐ</button>
+                    <button class="btn btn-outline" onclick="switchSettingTab('activity')" id="tab-btn-activity">Hoạt Động</button>
+                    <button class="btn btn-outline" onclick="switchSettingTab('contact')" id="tab-btn-contact">Liên Hệ</button>
+                </div>
+
+                <form id="pagesForm">
+                    <div id="tab-general" class="setting-tab-content">
+                        <div class="form-group"><label>Tên Website</label><input type="text" name="site_title" class="form-control"></div>
+                        <div class="form-group"><label>Hotline</label><input type="text" name="hotline" class="form-control"></div>
+                        <div class="form-group"><label>Email liên hệ</label><input type="email" name="email" class="form-control"></div>
+                    </div>
+                    <div id="tab-home" class="setting-tab-content" style="display:none;">
+                        <div class="form-group"><label>Tiêu đề Banner</label><input type="text" name="home_banner_title" class="form-control"></div>
+                        <div class="form-group"><label>Nội dung</label><textarea name="home_banner_desc" class="form-control"></textarea></div>
+                        <div class="form-group"><label>Link ảnh Banner</label><input type="text" name="home_banner_img" class="form-control"></div>
+                    </div>
+                    <div id="tab-about" class="setting-tab-content" style="display:none;">
+                        <div class="form-group"><label>Tiêu đề Giới thiệu</label><input type="text" name="about_title" class="form-control"></div>
+                        <div class="form-group"><label>Link ảnh Giới thiệu</label><input type="text" name="about_image" class="form-control"></div>
+                    </div>
+                    <div id="tab-study" class="setting-tab-content" style="display:none;">
+                        <div class="form-group"><label>Tiêu đề Banner Du Học Nhật</label><input type="text" name="study_title" class="form-control"></div>
+                        <div class="form-group"><label>Tiêu đề Banner Du Học Đức</label><input type="text" name="export_title" class="form-control"></div>
+                        <div class="form-group"><label>Tiêu đề Banner Du Học Hàn Quốc</label><input type="text" name="export_title" class="form-control"></div>
+                        <div class="form-group"><label>Nội dung chi tiết</label><textarea name="study_content" class="form-control" style="min-height: 200px;"></textarea></div>
+                        <div class="form-group"><label>Link ảnh trang Du Học</label><input type="text" name="study_image" class="form-control"></div>
+                    </div>
+                    <div id="tab-export" class="setting-tab-content" style="display:none;">
+                        <div class="form-group"><label>Tiêu đề trang XKLĐ</label><input type="text" name="export_title" class="form-control"></div>
+                        <div class="form-group"><label>Nội dung chi tiết</label><textarea name="export_content" class="form-control" style="min-height: 200px;"></textarea></div>
+                        <div class="form-group"><label>Link ảnh trang XKLĐ</label><input type="text" name="export_image" class="form-control"></div>
+                    </div>
+                    <div id="tab-activity" class="setting-tab-content" style="display:none;">
+                        <div class="form-group"><label>Tiêu đề trang Hoạt Động</label><input type="text" name="activity_title" class="form-control"></div>
+                        <div class="form-group"><label>Mô tả / Intro trang Hoạt Động</label><textarea name="activity_desc" class="form-control"></textarea></div>
+                    </div>
+                    <div id="tab-contact" class="setting-tab-content" style="display:none;">
+                        <div class="form-group"><label>Địa chỉ</label><input type="text" name="contact_address" class="form-control"></div>
+                        <div class="form-group"><label>Google Maps</label><textarea name="contact_map" class="form-control"></textarea></div>
+                    </div>
+
+                    <div style="margin-top: 30px; text-align: right;">
+                        <button type="button" class="btn btn-primary" onclick="savePageSettings()">
+                            <span class="material-icons-outlined">save</span> Lưu Cấu Hình
+                        </button>
+                    </div>
+                </form> 
+            </div>
+        </div>
+    </main>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('editModal')">&times;</span>
+            <h2 style="margin-bottom: 20px; color: var(--primary-dark);">Chỉnh Sửa Thông Tin</h2>
+            <form id="editUserForm">
+                <input type="hidden" id="edit-id" name="id">
+                <div class="form-group"><label>Họ và Tên</label><input type="text" id="edit-ho_ten" name="ho_ten" class="form-control" required></div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group"><label>Số Điện Thoại</label><input type="tel" id="edit-sdt" name="sdt" class="form-control" required></div>
+                    <div class="form-group"><label>Năm Sinh</label><input type="number" id="edit-nam_sinh" name="nam_sinh" class="form-control"></div>
+                </div>
+                <div class="form-group"><label>Địa Chỉ</label><input type="text" id="edit-dia_chi" name="dia_chi" class="form-control"></div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>Chương Trình</label>
+                        <select id="edit-chuong_trinh" name="chuong_trinh" class="form-control">
+                            <option value="Du học">Du học</option>
+                            <option value="Xuất khẩu lao động">Xuất khẩu lao động</option>
+                            <option value="Đào tạo ngoại ngữ">Đào tạo ngoại ngữ</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Quốc Gia</label>
+                        <select id="edit-quoc_gia" name="quoc_gia" class="form-control">
+                            <option value="Nhật Bản">Nhật Bản</option>
+                            <option value="Hàn Quốc">Hàn Quốc</option>
+                            <option value="Đài Loan">Đài Loan</option>
+                            <option value="Đức">Đức</option>
+                            <option value="Khác">Khác</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group"><label>Ghi Chú</label><textarea id="edit-ghi_chu" name="ghi_chu" class="form-control" rows="2"></textarea></div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Lưu Thay Đổi</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="contactModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('contactModal')">&times;</span>
+            <h2 style="margin-bottom: 20px; color: var(--primary-dark);">Chi tiết liên hệ</h2>
+            <div id="contactDetailContent">
+                <div class="form-group"><label>Người gửi:</label><div id="view-contact-name" style="font-weight:bold; font-size:16px;"></div></div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px">
+                    <div class="form-group"><label>Email:</label><div id="view-contact-email" style="color:#555;"></div></div>
+                    <div class="form-group"><label>SĐT:</label><div id="view-contact-phone" style="color:#555;"></div></div>
+                </div>
+                <div class="form-group" style="margin-top:15px;"><label>Nội dung:</label><div id="view-contact-message" style="background:#f9f9f9; padding:15px; border-radius:6px; border:1px solid #eee; min-height:100px;"></div></div>
+                <div class="form-group"><label>Thời gian:</label><div id="view-contact-time" style="font-size:13px; color:#888;"></div></div>
+            </div>
+            <div style="text-align:right; margin-top:20px;">
+                <button class="btn btn-outline" onclick="closeModal('contactModal')">Đóng</button>
+                <a id="btn-reply-email" href="#" class="btn btn-primary">Phản hồi</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="newsModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <span class="close" onclick="closeModal('newsModal')">&times;</span>
+            <h2 id="newsModalTitle" style="margin-bottom: 20px; color: var(--primary-dark);">Tin tức</h2>
+            <form id="newsForm">
+                <input type="hidden" id="news-id" name="id">
+                <div class="form-group"><label>Tiêu đề</label><input type="text" id="news-title" name="title" class="form-control" required></div>
+                <div class="form-group"><label>Mô tả ngắn</label><textarea id="news-excerpt" name="excerpt" class="form-control" rows="2"></textarea></div>
+                <div class="form-group"><label>Nội dung</label><textarea id="news-content" name="content" class="form-control" rows="5"></textarea></div>
+                <div class="form-group"><label>Hình ảnh (URL)</label><input type="url" id="news-image" name="image_url" class="form-control"></div>
+                <div class="form-group"><label>Danh mục</label>
+                    <select id="news-category" name="category" class="form-control">
+                        <option value="tin-tuc">Tin tức</option>
+                        <option value="hoat-dong">Hoạt động</option>
+                        <option value="thong-bao">Thông báo</option>
+                    </select>
+                </div>
+                <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+                    <input type="checkbox" id="news-featured" name="is_featured" style="width:auto;"> <label for="news-featured" style="margin:0; display:inline;">Nổi bật</label>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Lưu Tin Tức</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const API_BASE = '/web8s/backend_api/';
+        let allData = [];
+        let allContacts = [];
+        let allNews = [];
+        let currentSection = 'dashboard';
+
+        document.addEventListener('DOMContentLoaded', function () {
+            if (localStorage.getItem('adminLoggedIn') !== 'true') {
+                window.location.href = 'loginadmin.html';
+                return;
+            }
+            loadData(); loadContacts();
+        });
+
+        function switchSection(sectionName) {
+            currentSection = sectionName;
+            document.querySelectorAll('.sidebar-menu a').forEach(el => el.classList.remove('active'));
+            const menuId = (sectionName === 'registrations') ? 'menu-registrations' : 'menu-' + sectionName;
+            const activeMenu = document.getElementById(menuId) || document.getElementById('menu-dashboard');
+            if(activeMenu) activeMenu.classList.add('active');
+
+            document.querySelectorAll('.content-section').forEach(el => el.classList.remove('active'));
+            const titleEl = document.getElementById('page-title');
+            const exportBtn = document.getElementById('export-btn-wrapper');
+
+            if (sectionName === 'dashboard') {
+                document.getElementById('section-dashboard').classList.add('active');
+                titleEl.textContent = '📊 Dashboard'; exportBtn.style.display = 'block'; loadData(); loadContacts();
+            } else if (sectionName === 'registrations') {
+                document.getElementById('section-dashboard').classList.add('active');
+                titleEl.textContent = '👥 Đăng ký tư vấn'; exportBtn.style.display = 'block';
+            } else if (sectionName === 'news') {
+                document.getElementById('section-news').classList.add('active');
+                titleEl.textContent = '📰 Tin tức & Hoạt động'; exportBtn.style.display = 'none'; loadNews();
+            } else if (sectionName === 'contacts') {
+                document.getElementById('section-contacts').classList.add('active');
+                titleEl.textContent = '📬 Hộp thư liên hệ'; exportBtn.style.display = 'none'; loadContacts();
+            } else if (sectionName === 'settings') {
+                document.getElementById('section-settings').classList.add('active');
+                titleEl.textContent = '⚙️ Cấu hình Trang'; exportBtn.style.display = 'none'; loadPageSettings();
+            }
+        }
+
+        function refreshCurrentSection() {
+            if (currentSection === 'settings') loadPageSettings();
+            else if (currentSection === 'contacts') loadContacts();
+            else if (currentSection === 'news') loadNews();
+            else { loadData(); loadContacts(); }
+        }
+
+        // --- LOADERS ---
+        async function loadData() {
+            try { const res = await fetch(API_BASE + 'get.php'); const result = await res.json(); if(result.status || Array.isArray(result)) { allData = result.data || result; renderTable(allData); updateStats(allData); }} catch(e) {}
+        }
+        async function loadContacts() {
+            try { const res = await fetch(API_BASE + 'contact_api.php'); const result = await res.json(); if(result.data || Array.isArray(result)) { allContacts = result.data || result; renderContactTable(allContacts); document.getElementById('contactCount').textContent = allContacts.length; }} catch(e) { document.getElementById('contactTableContent').innerHTML = '<div style="text-align:center; padding:30px; color:orange;">Chưa có API liên hệ</div>'; }
+        }
+        async function loadNews() {
+            try { const res = await fetch(API_BASE + 'news_api.php'); const result = await res.json(); if(result.data || Array.isArray(result)) { allNews = result.data || result; renderNewsTable(allNews); }} catch(e) { document.getElementById('newsTableContent').innerHTML = '<div style="text-align:center; padding:30px; color:orange;">Chưa có API tin tức</div>'; }
+        }
+
+        // --- RENDER TABLES ---
+        function renderTable(data) {
+            if (data.length === 0) { document.getElementById('tableContent').innerHTML = '<div class="empty-state"><h3>Chưa có dữ liệu</h3></div>'; return; }
+            let html = `<table><thead><tr><th>ID</th><th>Ngày nhận</th><th>Họ Tên</th><th>SĐT</th><th>Năm Sinh</th><th>Địa Chỉ</th><th>Chương Trình</th><th>Quốc Gia</th><th>Ghi Chú</th><th>Hành Động</th></tr></thead><tbody>`;
+            data.forEach(row => {
+                let timeStr='', dateStr='N/A'; if(row.ngay_nhan){ const d=new Date(row.ngay_nhan); timeStr=d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}); dateStr=d.toLocaleDateString('vi-VN'); }
+                html += `<tr><td><strong>${row.id}</strong></td><td><div class="date-cell"><span class="date-time">${timeStr}</span><span class="date-day">${dateStr}</span></div></td><td style="font-weight:600;">${row.ho_ten}</td><td>${row.sdt}</td><td>${row.nam_sinh}</td><td>${row.dia_chi}</td><td>${row.chuong_trinh}</td><td>${row.quoc_gia}</td><td style="max-width:120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">${row.ghi_chu||''}</td><td><div class="action-column"><button class="btn-action btn-edit" onclick="openEditModal(${row.id})">Sửa</button><button class="btn-action btn-delete" onclick="deleteUser(${row.id})">Xóa</button></div></td></tr>`;
+            });
+            html+='</tbody></table>'; document.getElementById('tableContent').innerHTML = html;
+        }
+
+        function renderContactTable(data) {
+            if (data.length === 0) { document.getElementById('contactTableContent').innerHTML = '<div class="empty-state"><h3>Hộp thư trống</h3></div>'; return; }
+            let html = `<table><thead><tr><th>ID</th><th>Thời gian</th><th>Người gửi</th><th>Liên hệ</th><th>Nội dung</th><th>Hành động</th></tr></thead><tbody>`;
+            data.forEach(row => {
+                let dateStr = row.created_at ? new Date(row.created_at).toLocaleString('vi-VN') : 'N/A';
+                html += `<tr><td><strong>${row.id}</strong></td><td>${dateStr}</td><td style="font-weight:600;">${row.name}</td><td><div>${row.phone||''}</div><div style="font-size:11px;color:#666;">${row.email||''}</div></td><td style="max-width:250px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">${row.message}</td><td><div class="action-column"><button class="btn-action btn-view" onclick="viewContact(${row.id})">Xem</button><button class="btn-action btn-delete" onclick="deleteContact(${row.id})">Xóa</button></div></td></tr>`;
+            });
+            html+='</tbody></table>'; document.getElementById('contactTableContent').innerHTML = html;
+        }
+
+        function renderNewsTable(data) {
+            if (data.length === 0) { document.getElementById('newsTableContent').innerHTML = '<div class="empty-state"><h3>Chưa có tin tức</h3></div>'; return; }
+            let html = `<table><thead><tr><th>ID</th><th>Hình ảnh</th><th>Tiêu đề</th><th>Danh mục</th><th>Nổi bật</th><th>Hành động</th></tr></thead><tbody>`;
+            data.forEach(row => {
+                const img = row.image_url ? `<img src="${row.image_url}" style="width:50px;height:30px;object-fit:cover;border-radius:4px;">` : '-';
+                const hl = row.is_featured ? '<span class="badge" style="background:#d4edda;color:#155724">★</span>' : '';
+                html += `<tr><td><strong>${row.id}</strong></td><td>${img}</td><td style="font-weight:600;max-width:200px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">${row.title}</td><td><span class="badge">${row.category}</span></td><td>${hl}</td><td><div class="action-column"><button class="btn-action btn-edit" onclick="openNewsModal(${row.id})">Sửa</button><button class="btn-action btn-delete" onclick="deleteNews(${row.id})">Xóa</button></div></td></tr>`;
+            });
+            html+='</tbody></table>'; document.getElementById('newsTableContent').innerHTML = html;
+        }
+
+        function updateStats(data) {
+            document.getElementById('totalUsers').textContent = data.length;
+            document.getElementById('duHocCount').textContent = data.filter(d => (d.chuong_trinh || '').toLowerCase().includes('du học')).length;
+            document.getElementById('xkldCount').textContent = data.filter(d => (d.chuong_trinh || '').toLowerCase().includes('lao động')).length;
+            const today = new Date().toDateString();
+            document.getElementById('todayCount').textContent = data.filter(d => d.ngay_nhan && new Date(d.ngay_nhan).toDateString() === today).length;
+        }
+
+        // --- SEARCH ---
+        function searchTable() { const q=document.getElementById('searchInput').value.toLowerCase(); renderTable(allData.filter(d=> (d.ho_ten||'').toLowerCase().includes(q) || (d.sdt||'').includes(q))); }
+        function searchContactTable() { const q=document.getElementById('searchContactInput').value.toLowerCase(); renderContactTable(allContacts.filter(d=> (d.name||'').toLowerCase().includes(q) || (d.email||'').toLowerCase().includes(q))); }
+
+        // --- MODALS & CRUD ---
+        function openEditModal(id) {
+            const user = allData.find(u => u.id === id); if(!user) return;
+            document.getElementById('edit-id').value = user.id; document.getElementById('edit-ho_ten').value = user.ho_ten;
+            document.getElementById('edit-sdt').value = user.sdt; document.getElementById('edit-nam_sinh').value = user.nam_sinh;
+            document.getElementById('edit-dia_chi').value = user.dia_chi; document.getElementById('edit-chuong_trinh').value = user.chuong_trinh;
+            document.getElementById('edit-quoc_gia').value = user.quoc_gia; document.getElementById('edit-ghi_chu').value = user.ghi_chu;
+            document.getElementById('editModal').style.display = 'block';
+        }
+        function viewContact(id) {
+            const c = allContacts.find(i => i.id === id); if(!c) return;
+            document.getElementById('view-contact-name').textContent = c.name; document.getElementById('view-contact-email').textContent = c.email;
+            document.getElementById('view-contact-phone').textContent = c.phone; document.getElementById('view-contact-message').textContent = c.message;
+            document.getElementById('view-contact-time').textContent = c.created_at;
+            const btn = document.getElementById('btn-reply-email'); c.email ? (btn.href=`mailto:${c.email}`, btn.style.display='inline-flex') : btn.style.display='none';
+            document.getElementById('contactModal').style.display = 'block';
+        }
+        function openNewsModal(id=null) {
+            document.getElementById('newsForm').reset(); document.getElementById('news-id').value=''; document.getElementById('newsModalTitle').textContent='Thêm tin tức';
+            if(id) {
+                const n = allNews.find(i => i.id === id); if(n) {
+                    document.getElementById('news-id').value = n.id; document.getElementById('news-title').value = n.title;
+                    document.getElementById('news-excerpt').value = n.excerpt; document.getElementById('news-content').value = n.content;
+                    document.getElementById('news-image').value = n.image_url; document.getElementById('news-category').value = n.category;
+                    document.getElementById('news-featured').checked = n.is_featured; document.getElementById('newsModalTitle').textContent='Sửa tin tức';
+                }
+            }
+            document.getElementById('newsModal').style.display='block';
+        }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        window.onclick = function(e) { if(e.target.classList.contains('modal')) e.target.style.display='none'; }
+
+        // SUBMIT FORMS
+        document.getElementById('editUserForm').addEventListener('submit', async function(e) { e.preventDefault(); postData('update.php', new FormData(this), 'editModal', loadData); });
+        document.getElementById('newsForm').addEventListener('submit', async function(e) { e.preventDefault(); postData('news_api.php', new FormData(this), 'newsModal', loadNews); });
+
+        async function postData(api, formData, modalId, refreshFunc) {
+            const data={}; formData.forEach((v,k)=>data[k]=v);
+            if(api === 'news_api.php' && data.id) data.is_featured = document.getElementById('news-featured').checked; // Handle checkbox specifically if needed
+            try {
+                const res = await fetch(API_BASE + api, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+                const rs = await res.json();
+                if(rs.status) { showToast('Thành công!', 'success'); closeModal(modalId); refreshFunc(); } else showToast('Lỗi!', 'error');
+            } catch(e) { showToast('Lỗi kết nối', 'error'); }
+        }
+
+        async function deleteUser(id) { if(confirm('Xóa?')) deleteItem('delete.php', id, loadData); }
+        async function deleteContact(id) { if(confirm('Xóa tin nhắn?')) deleteItem('delete_contact.php', id, loadContacts); }
+        async function deleteNews(id) { if(confirm('Xóa tin tức?')) deleteItem('news_api.php?action=delete', id, loadNews); }
+
+        async function deleteItem(api, id, refreshFunc) {
+            try {
+                const res = await fetch(API_BASE + api, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:id})});
+                const rs = await res.json();
+                if(rs.status) { showToast('Đã xóa', 'success'); refreshFunc(); } else showToast('Lỗi xóa', 'error');
+            } catch(e) { showToast('Lỗi kết nối', 'error'); }
+        }
+
+        // --- SETTINGS ---
+        function switchSettingTab(name) {
+            document.querySelectorAll('.setting-tab-content').forEach(e=>e.style.display='none');
+            document.querySelectorAll('.tabs-nav button').forEach(e=>e.classList.remove('active'));
+            document.getElementById('tab-'+name).style.display='block'; document.getElementById('tab-btn-'+name).classList.add('active');
+        }
+        async function loadPageSettings() {
+            try { const res=await fetch(API_BASE+'pages_api.php'); const st=await res.json(); Array.from(document.getElementById('pagesForm').elements).forEach(e=>{ if(e.name && st[e.name]!==undefined) e.value=st[e.name]; }); } catch(e){}
+        }
+        async function savePageSettings() {
+            const fd=new FormData(document.getElementById('pagesForm')); const dt={}; fd.forEach((v,k)=>dt[k]=v);
+            try { await fetch(API_BASE+'pages_api.php', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(dt)}); showToast('Đã lưu cấu hình', 'success'); } catch(e){}
+        }
+
+        function logoutAdmin() { localStorage.removeItem('adminLoggedIn'); window.location.href = 'loginadmin.html'; }
+        function exportData() { window.open(API_BASE + 'export.php', '_blank'); }
+        function showToast(m, t) { const e=document.getElementById('toast'); e.textContent=m; e.className='toast '+t; e.style.display='block'; setTimeout(()=>e.style.display='none',3000); }
+    </script>
+</body>
+</html>
